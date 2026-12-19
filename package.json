@@ -1,0 +1,46 @@
+{
+  "name": "dsh-context-capacity",
+  "version": "2.2.1",
+  "description": "Caps every pi-ai model's effective context window in DeepSeek Harness and scales maxTokens so automatic compaction stays valid, restoring originals on disable or uninstall.",
+  "license": "MIT",
+  "author": "larrymou",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "context-window",
+    "compaction",
+    "pi-ai"
+  ],
+  "homepage": "https://github.com/larrymou/dsh-context-capacity#readme",
+  "bugs": {
+    "url": "https://github.com/larrymou/dsh-context-capacity/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/larrymou/dsh-context-capacity.git"
+  },
+  "type": "module",
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
