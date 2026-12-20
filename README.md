@@ -46,12 +46,15 @@ model and workload.
   safety floor derived from the effective `dsh-compaction-basic` policy, so
   lowering the window cannot leave the compaction retain budget at or above
   its pressure threshold.
+- Re-reads a limit changed on the bundle's **Plugins** detail page. Enter a
+  value under **Context length** and choose **Apply**; the active models are
+  re-capped in place, without disabling or re-enabling the bundle.
 - Records each original value in `context-capacity-backup.json` beside the
   profile patch (mode `0600`) and restores it when the plugin is disabled or
   uninstalled. A route that moves between a catalog and an explicit `models`
   list while the plugin is active still gets its originals back.
-- Re-syncs after profile recomposition, so models added or edited later are
-  capped as well.
+- Re-syncs after profile recomposition or a live **Apply**, so models added or
+  edited later are capped as well.
 
 The full behavior, backup format, configuration precedence, and limitations
 are documented in [docs/DETAIL.md](docs/DETAIL.md).
@@ -72,17 +75,19 @@ other adapters keep their own capacities.
 |---|---|
 | `contextWindow` | Effective context-window cap in tokens — your working limit. Default: `450000`. |
 
-Override the default in the profile's `cordis.patch.yml`:
+Open the bundle's page under **Plugins**, edit **Context length**, and choose
+**Apply**. The field shows the current limit and accepts a whole number of at
+least `1`. Applying it writes the volatile `contextWindow` setting and re-caps
+the active models without disabling or re-enabling the bundle. The cap is
+always computed from the recorded originals, so changing it never compounds.
+
+You can also override the default in the profile's `cordis.patch.yml`:
 
 ```yaml
 - id: context-capacity
   config:
     contextWindow: 300000
 ```
-
-Change the value in the plugin's row and re-enable the plugin (or trigger a
-profile recomposition) to apply a new cap. The cap is always computed from the
-recorded originals, so changing it never compounds.
 
 To find a starting point, pick a limit around the range where your model still
 performs well for typical conversations and try a few values. The best setting

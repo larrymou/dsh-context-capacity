@@ -25,10 +25,12 @@
  * restart (a config change) cancels it and its successor re-caps against the
  * intact backup; only a genuine disable or uninstall lets it run.
  *
- * Every profile recomposition ends with an `app-boot/config-reload` event, so the
- * plugin re-syncs after each one and models added or edited after activation are
- * capped without any user action. The listener is owned by the plugin's fiber and
- * is removed automatically when the plugin unloads.
+ * The working limit is the volatile Config field edited from the bundle detail
+ * page. Settings writes update its stable reference in place, so the same fiber
+ * re-reads the new value and caps again without losing the backup. Every profile
+ * recomposition ends with an `app-boot/config-reload` event, and live limit
+ * changes end with `loader/volatile-update`; the plugin re-syncs after either.
+ * Both listeners are owned by the plugin's fiber and removed when it unloads.
  *
  * Models that omit `contextWindow` are resolved through the `llm` service so
  * catalog and route-default windows are capped too. Routes that serve the
@@ -45,6 +47,8 @@
  * that lands inside an HMR transaction is retried after leaving the transaction
  * through HMR's AsyncLocalStorage store.
  */
+
+import Schema from '@deepseek-ai/schemastery'
 
 const PI_AI_ROW = '@deepseek-ai/dsh-llm-pi-ai'
 const COMPACTION_ROW = '@deepseek-ai/dsh-compaction-basic'
@@ -98,7 +102,9 @@ async function writeConfigRow(editor, hmr, entry, change) {
 /** Resolve the configured cap with the documented default, rejecting values the
  * compaction system could not use. */
 function resolveLimit(config) {
-  const value = config?.contextWindow ?? DEFAULT_LIMIT
+  let value = config?.contextWindow
+  if (value !== null && typeof value === 'object' && typeof value.get === 'function') value = value.get()
+  value ??= DEFAULT_LIMIT
   if (!Number.isInteger(value) || value < 1) {
     throw new Error('context-capacity: contextWindow must be an integer >= 1')
   }
@@ -561,6 +567,10 @@ async function removeBackup(filePath) {
 
 export default class ContextCapacity {
   static inject = ['configEditor']
+  static Config = Schema.object({
+    contextWindow: Schema.number().step(1).min(1).default(DEFAULT_LIMIT)
+      .description('Working context-window limit in tokens for every pi-ai model.').volatile(),
+  })
 
   constructor(ctx, config) {
     this.ctx = ctx
@@ -617,11 +627,13 @@ export default class ContextCapacity {
       debounce = setTimeout(sync, SYNC_DEBOUNCE_MS)
     }
     const off = this.ctx.on('app-boot/config-reload', onReload)
+    const offVolatile = this.ctx.on('loader/volatile-update', onReload)
     yield () => {
       this.stopped = true
       clearTimeout(timer)
       clearTimeout(debounce)
       try { off() } catch { /* the fiber teardown already removed the listener */ }
+      try { offVolatile() } catch { /* the fiber teardown already removed the listener */ }
       // Disable or uninstall. The recomposition disposing this plugin holds the
       // HMR operation queue; awaiting a config write here would wait for that
       // queue to drain, which cannot happen until this disposer returns. Defer
@@ -673,7 +685,9 @@ export default class ContextCapacity {
   }
 
   async synchronizeNow(editor, hmr, logger, llm) {
-    const limit = this.limit
+    // The limit is a volatile field: read its latest snapshot for every sync.
+    const limit = resolveLimit(this.config)
+    this.limit = limit
     let entry = this.findEntry(editor, logger)
     if (entry === undefined) return
     const backupPath = this.backupPath(editor)

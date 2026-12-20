@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-capacity",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "Runs long-context pi-ai models in their sweet spot: cap their effective context window in DeepSeek Harness at a working limit you choose, scale maxTokens, and let automatic compaction keep conversations inside it.",
   "license": "MIT",
   "author": "larrymou",
@@ -31,6 +31,7 @@
   },
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -38,6 +39,7 @@
     "README.md",
     "LICENSE",
     "index.js",
+    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
@@ -46,6 +48,17 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
     }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.20.1"
   }
 }

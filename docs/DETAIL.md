@@ -12,6 +12,9 @@ The plugin does not detect or benchmark a sweet spot for you; `contextWindow`
 is an explicit user setting. The default `450000` is a starting point, not a
 universal optimum.
 
+To change the limit now, use **Context length** below and choose **Apply** — it
+takes effect without disabling the bundle.
+
 ## What it does
 
 - On activation it reads the `@deepseek-ai/dsh-llm-pi-ai` row from the profile
@@ -44,6 +47,12 @@ universal optimum.
   capped by the plugin is left untouched (its original `maxTokens` stays in
   place). A previously materialized field stays explicit at its original
   effective value until restore.
+- The working limit is a volatile `Config` field. On the bundle's **Plugins**
+  detail page the **Context length** input reads the shared settings form and
+  **Apply** writes `contextWindow` to the profile. The loader updates the
+  running field in place and emits `loader/volatile-update`; the plugin
+  re-syncs without disabling or re-enabling the bundle. Valid values are whole
+  numbers of at least 1; the default is `450000`.
 - Every settled profile recomposition emits `app-boot/config-reload`; the
   plugin re-syncs after each one, so models added or edited after activation
   are capped automatically (after about a tenth of a second) and their original
@@ -72,7 +81,11 @@ universal optimum.
 |---|---|
 | `contextWindow` | The working limit in tokens (default `450000`). Every pi-ai model whose effective window exceeds it is lowered to this value and its `maxTokens` is scaled to match. |
 
-Edit the value in the plugin's row and re-enable the plugin to apply a new cap.
+Open the bundle's page under **Plugins**, enter the working limit in
+**Context length**, and choose **Apply**. The input is prefilled with the
+current value. Applying writes the volatile `contextWindow` setting and the
+plugin re-caps the active models without disabling or re-enabling the bundle.
+
 Writing an id-targeted override such as the following in the profile's
 `cordis.patch.yml` also works:
 
