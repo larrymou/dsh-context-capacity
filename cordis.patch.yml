@@ -1,8 +1,9 @@
-# Caps every pi-ai model's context window at `contextWindow` tokens (default
-# 450000). Models already below the cap keep their window; the originals of
-# capped models are backed up beside the profile patch and restored when this
-# plugin is disabled or uninstalled. Edit `contextWindow` and re-enable the
-# plugin to apply a new cap.
+# Lets long-context pi-ai models run in their sweet spot by capping their
+# effective context window at `contextWindow` tokens (default 450000). Models
+# already below the cap keep their window; the originals of capped models are
+# backed up beside the profile patch and restored when this plugin is disabled
+# or uninstalled. Edit `contextWindow` and re-enable the plugin to apply a new
+# working limit.
 - insert:
     - id: context-capacity
       name: 'dsh-context-capacity'

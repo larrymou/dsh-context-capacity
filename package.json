@@ -1,7 +1,7 @@
 {
   "name": "dsh-context-capacity",
-  "version": "2.2.1",
-  "description": "Caps every pi-ai model's effective context window in DeepSeek Harness and scales maxTokens so automatic compaction stays valid, restoring originals on disable or uninstall.",
+  "version": "2.2.2",
+  "description": "Runs long-context pi-ai models in their sweet spot: cap their effective context window in DeepSeek Harness at a working limit you choose, scale maxTokens, and let automatic compaction keep conversations inside it.",
   "license": "MIT",
   "author": "larrymou",
   "keywords": [
@@ -9,8 +9,13 @@
     "dsh-plugin",
     "deepseek-harness",
     "context-window",
+    "long-context",
+    "context-engineering",
+    "token-budget",
     "compaction",
-    "pi-ai"
+    "pi-ai",
+    "llm-context",
+    "ai-agents"
   ],
   "homepage": "https://github.com/larrymou/dsh-context-capacity#readme",
   "bugs": {

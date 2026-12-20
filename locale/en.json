@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Model context capacity",
-    "description": "Caps every pi-ai model's effective context window (including catalog- and route-default-inherited windows) at one configurable value, scaling maxTokens to keep automatic compaction valid; disabling or uninstalling restores the originals.",
+    "description": "Runs long-context pi-ai models in their sweet spot: caps every model's effective context window at a configurable working limit, scales maxTokens to keep automatic compaction valid, and restores the originals on disable or uninstall.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -1,8 +1,16 @@
 # Model context capacity
 
-Caps every pi-ai model's context window at one configurable value, so the
-shipped automatic compaction keeps conversations under that limit and the
-task continues without any user action.
+Lets you run long-context pi-ai models in their sweet spot by capping every
+model's effective context window at a configurable working limit below its
+advertised maximum. A large window is a capacity ceiling, not a target: a
+smaller working window can better match a model's quality, latency, and cost
+profile for your workload. The shipped automatic compaction then keeps
+conversations inside the limit you chose, and the task continues without any
+user action.
+
+The plugin does not detect or benchmark a sweet spot for you; `contextWindow`
+is an explicit user setting. The default `450000` is a starting point, not a
+universal optimum.
 
 ## What it does
 
@@ -62,7 +70,7 @@ task continues without any user action.
 
 | Field | Meaning |
 |---|---|
-| `contextWindow` | The cap in tokens (default `450000`). Every pi-ai model whose effective window exceeds it is lowered to this value and its `maxTokens` is scaled to match. |
+| `contextWindow` | The working limit in tokens (default `450000`). Every pi-ai model whose effective window exceeds it is lowered to this value and its `maxTokens` is scaled to match. |
 
 Edit the value in the plugin's row and re-enable the plugin to apply a new cap.
 Writing an id-targeted override such as the following in the profile's
@@ -73,6 +81,11 @@ Writing an id-targeted override such as the following in the profile's
   config:
     contextWindow: 300000
 ```
+
+Where the sweet spot lies depends on the model, workload, and how much history
+you want DSH to retain before compaction. The plugin neither measures output
+quality nor auto-tunes this value; tune `contextWindow` to the working limit you
+observe for your use case.
 
 ## Limits
 

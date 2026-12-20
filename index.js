@@ -1,7 +1,9 @@
 /**
- * Caps every pi-ai model's context window at one configurable value, so the
- * shipped automatic compaction keeps conversations under that limit and the task
- * continues without any user action.
+ * Lets long-context pi-ai models run in their sweet spot by capping every
+ * model's effective context window at one configurable, lower working limit.
+ * The shipped automatic compaction then keeps conversations inside that limit,
+ * so the task continues without any user action. The limit is an explicit user
+ * setting, not an automatically detected optimum.
  *
  * Capping a window also scales the model's configured completion cap
  * (`maxTokens`) by the same ratio, and leaves enough message budget for the

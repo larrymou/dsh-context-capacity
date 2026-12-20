@@ -1,12 +1,38 @@
 # dsh-context-capacity
 
 A [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH)
-bundle that caps every pi-ai model's effective context window at one
-configurable value and scales its configured completion reservation
-(`maxTokens`) to match. DSH's shipped automatic compaction then stays inside
-the configured limit, with no manual action during a conversation.
+bundle for running long-context pi-ai models in their **sweet spot**.
+
+Many models advertise a 1M-token context window, but a large maximum does not
+mean every task is at its best when that space is filled. The sweet spot — the
+working range where quality, latency, and cost suit your model and workload —
+often sits well below the advertised ceiling.
+
+`dsh-context-capacity` turns that sweet spot into a setting. Choose a working
+limit for the effective context window, and DSH's shipped automatic compaction
+keeps conversations inside it. The plugin caps every pi-ai model's effective
+`contextWindow` at `contextWindow` (default `450000`) and scales its configured
+completion reservation (`maxTokens`) to match. The cap is explicit,
+user-controlled tuning, not automatic sweet-spot detection.
 
 Requires DSH `^0.3.0-rc.3`.
+
+## Why choose a working limit?
+
+An advertised 1M-token window is a capacity ceiling, not a target. Sending more
+history can help, but it can also add irrelevant context, latency, and cost;
+where the balance feels best depends on the model and the task. This plugin
+gives you a simple, deterministic control for that trade-off:
+
+- Set `contextWindow` to the working limit you want for your models.
+- DSH's automatic compaction triggers inside that limit instead of letting the
+  effective window grow toward the model's advertised maximum.
+- The plugin scales `maxTokens` and enforces a compaction-safe message budget,
+  so lowering the limit does not leave automatic compaction unable to run.
+
+There is no single universal sweet spot, and the plugin does not choose one for
+you. The `450000` default is a starting point; tune `contextWindow` for your
+model and workload.
 
 ## What it does
 
@@ -44,7 +70,7 @@ other adapters keep their own capacities.
 
 | Field | Meaning |
 |---|---|
-| `contextWindow` | Context-window cap in tokens. Default: `450000`. |
+| `contextWindow` | Effective context-window cap in tokens — your working limit. Default: `450000`. |
 
 Override the default in the profile's `cordis.patch.yml`:
 
@@ -57,6 +83,11 @@ Override the default in the profile's `cordis.patch.yml`:
 Change the value in the plugin's row and re-enable the plugin (or trigger a
 profile recomposition) to apply a new cap. The cap is always computed from the
 recorded originals, so changing it never compounds.
+
+To find a starting point, pick a limit around the range where your model still
+performs well for typical conversations and try a few values. The best setting
+depends on the model, task, and how much history you want DSH to retain before
+compaction; the plugin does not benchmark models or auto-tune this value.
 
 ## Backup and restore
 
